@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "strokeml"
+version = "0.1.0"
+description = "Model ryzyka udaru mózgu z interpretacją SHAP"
+requires-python = ">=3.11"
+# wersje takie same jak w środowisku notatników - zapisany model wczytuje się tylko z tymi samymi wersjami
+dependencies = [
+    "numpy==1.26.4",
+    "pandas==2.1.4",
+    "scipy==1.11.4",
+    "scikit-learn==1.4.2",
+    "imbalanced-learn==0.14.1",
+    "xgboost==3.2.0",
+    "joblib==1.3.2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "statsmodels==0.14.6"]  # statsmodels: testy braków danych w notatniku 01
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]

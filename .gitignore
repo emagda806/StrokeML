@@ -63,3 +63,4 @@ htmlcov/
 .mypy_cache/
 .ruff_cache/
 .cursor/mcp.json
+.claude/
