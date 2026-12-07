@@ -1,4 +1,7 @@
-"""Rysunki do pracy (rozdziały 3-6) na podstawie zbioru danych i wytrenowanego modelu.
+"""Rysunki do pracy (rozdziały 3-5) na podstawie zbioru danych i wytrenowanego modelu.
+
+Rysunek architektury (rozdział 6, reports/figures/rys_architektura.png) to diagram wdrożenia UML narysowany
+osobno, tak jak w pracy. Skrypt go nie tworzy, dlatego nie nadpisuje tego pliku.
 
 Użycie:  python -m strokeml.figures            # zapis do reports/figures/
          python -m strokeml.figures INNY_KATALOG
@@ -24,7 +27,6 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import shap
-from matplotlib.patches import FancyBboxPatch
 from matplotlib.ticker import FuncFormatter
 from scipy.stats import chi2_contingency
 from sklearn.metrics import (average_precision_score, confusion_matrix, precision_recall_curve, roc_auc_score,
@@ -284,39 +286,6 @@ def shap_figures(pipe, X_test, y_test, a, b, save: Saver):
     return share, patients
 
 
-def architecture_figure(save: Saver):
-    """Schemat architektury aplikacji (rozdział 6): przeglądarka, serwer, baza danych i plik modelu."""
-    plt.rcParams.update({"font.size": 11})
-    fig, ax = plt.subplots(figsize=(10, 4.2))
-    ax.set_xlim(0, 10.3); ax.set_ylim(0, 4.2); ax.axis("off")
-
-    def box(x, y, w, h, title, lines, fill="0.93"):
-        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.02,rounding_size=0.08", fc=fill, ec="0.2", lw=0.9))
-        ax.text(x + w / 2, y + h - 0.28, title, ha="center", va="top", fontweight="bold")
-        ax.text(x + w / 2, y + h - 0.7, "\n".join(lines), ha="center", va="top", fontsize=10, linespacing=1.4)
-
-    def arrow(x1, y, x2, label, both=True, below=False):
-        ax.annotate("", xy=(x2, y), xytext=(x1, y),
-                    arrowprops=dict(arrowstyle="<->" if both else "->", color="0.2", lw=0.9))
-        ax.text((x1 + x2) / 2, y - 0.15 if below else y + 0.15, label, ha="center",
-                va="top" if below else "bottom", fontsize=9.5, style="italic")
-
-    box(0.1, 1.0, 2.3, 2.6, "Przeglądarka lekarza",
-        ["HTML, CSS, JavaScript", "formularz pacjenta", "karta wyniku", "wykres wkładów (SHAP)", "historia ocen"])
-    box(3.8, 0.3, 2.7, 3.6, "Serwer aplikacji",
-        ["Python, FastAPI, Uvicorn", "walidacja danych (Pydantic)", "przeliczenie jednostek i BMI",
-         "model XGBoost + kalibracja", "wartości SHAP (TreeSHAP)", "eksport FHIR R4"], fill="0.86")
-    box(7.9, 2.1, 2.2, 1.8, "PostgreSQL 17", ["historia ocen (JSONB)"])
-    box(7.9, 0.3, 2.2, 1.4, "Plik modelu", ["pipeline + próg", "+ kalibracja (joblib)"], fill="white")
-    arrow(2.45, 2.3, 3.75, "HTTP / JSON")
-    arrow(6.55, 3.0, 7.85, "SQL")
-    arrow(7.85, 1.0, 6.55, "odczyt\nprzy starcie", both=False, below=True)
-    ax.add_patch(FancyBboxPatch((3.65, 0.12), 6.6, 3.95, boxstyle="round,pad=0.02,rounding_size=0.1",
-                                fc="none", ec="0.5", lw=0.8, ls="--"))
-    ax.text(10.2, 4.12, "Docker Compose", ha="right", va="bottom", fontsize=9.5, color="0.35")
-    save("rys_architektura")
-
-
 def main(out: Path):
     # Ten sam podział danych co przy treningu, dlatego rysunki dotyczą tego samego zbioru testowego co wyniki w pracy.
     plt.rcParams.update(STYLE)
@@ -335,7 +304,6 @@ def main(out: Path):
     cal_p = 1 / (1 + np.exp(-(a * np.log(raw_p / (1 - raw_p)) + b)))
     cm = model_figures(y_test, cal_p, threshold, save)
     share, patients = shap_figures(pipe, X_test, y_test, a, b, save)
-    architecture_figure(save)
 
     print(f"Rysunki zapisane w {out}\n")
     # Liczby do tekstu pracy. Po zmianie danych lub modelu wystarczy przepisać je z tego wydruku.
