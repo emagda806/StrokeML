@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<!-- Struktura strony kalkulatora. Plik zawiera tylko szkielet: formularz, puste miejsce na wynik i tabelę historii.
+     Treść wyniku i historii wstawia app.js po odpowiedzi backendu. lang="pl" pozwala czytnikowi ekranu
+     czytać tekst z polską wymową. -->
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kalkulator ryzyka udaru mózgu</title>
+  <!-- Wcześniejsze pobranie głównej czcionki ogranicza zmianę wyglądu tekstu po załadowaniu strony. -->
+  <link rel="preload" href="fonts/Satoshi-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <p class="app-title">Kalkulator ryzyka udaru mózgu</p>
+      <nav class="tabs" aria-label="Widoki">
+        <a href="#ocena" data-view="ocena">Ocena</a>
+        <a href="#historia" data-view="historia">Historia</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ============ OCENA ============ -->
+  <main class="wrap view" id="view-ocena">
+    <div class="row-main">
+    <!-- novalidate wyłącza wbudowane komunikaty przeglądarki. Walidację prowadzi app.js, z komunikatami po polsku
+         i z zakresami pobranymi z backendu. -->
+    <form id="patient-form" class="card form-card" novalidate aria-labelledby="form-title">
+      <div class="form">
+        <div>
+          <h1 id="form-title">Dane pacjenta</h1>
+          <p class="lead">Wszystkie pola są wymagane.</p>
+        </div>
+
+        <section class="section" aria-labelledby="sec-1">
+          <h2 class="eyebrow" id="sec-1">Pacjent</h2>
+          <div class="grid2">
+            <!-- fieldset i legend grupują opcje jednego pytania. Czytnik ekranu odczytuje pytanie razem z opcją.
+                 Atrybut data-field łączy pole z jego komunikatem w app.js. -->
+            <fieldset data-field="gender">
+              <legend>Płeć</legend>
+              <div class="seg">
+                <label><input type="radio" name="gender" value="Female" autofocus>Kobieta</label>
+                <label><input type="radio" name="gender" value="Male">Mężczyzna</label>
+              </div>
+              <p class="field-msg" id="msg-gender" aria-live="polite"></p>
+            </fieldset>
+            <div data-field="age">
+              <label class="label" for="f-age">Wiek</label>
+              <!-- Pole tekstowe z inputmode="decimal" zamiast type="number". Na telefonie pokazuje klawiaturę numeryczną,
+                   a przyjmuje także przecinek dziesiętny, który type="number" w części przeglądarek odrzuca. -->
+              <div class="field"><input id="f-age" name="age" type="text" inputmode="decimal" autocomplete="off" aria-describedby="unit-age msg-age"><span class="unit" id="unit-age">lat</span></div>
+              <p class="field-msg" id="msg-age" aria-live="polite"></p>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="sec-2">
+          <h2 class="eyebrow" id="sec-2">Pomiary</h2>
+          <!-- Domyślnie wzrost i masa ciała, z których app.js wylicza BMI. Przycisk pod spodem przełącza na wpisanie BMI. -->
+          <div class="grid3" id="measured-fields">
+            <div data-field="height_cm">
+              <label class="label" for="f-height">Wzrost</label>
+              <div class="field"><input id="f-height" name="height_cm" type="text" inputmode="decimal" autocomplete="off" aria-describedby="unit-height_cm msg-height_cm"><span class="unit" id="unit-height_cm">cm</span></div>
+            </div>
+            <div data-field="weight_kg">
+              <label class="label" for="f-weight">Masa ciała</label>
+              <div class="field"><input id="f-weight" name="weight_kg" type="text" inputmode="decimal" autocomplete="off" aria-describedby="unit-weight_kg msg-weight_kg"><span class="unit" id="unit-weight_kg">kg</span></div>
+            </div>
+            <div>
+              <span class="label" id="bmi-calc-label">BMI</span>
+              <div class="field readonly"><output id="bmi-value" class="num" aria-labelledby="bmi-calc-label">—</output><span class="unit">kg/m²</span></div>
+            </div>
+          </div>
+          <p class="field-msg" id="msg-height_cm" aria-live="polite"></p>
+          <p class="field-msg" id="msg-weight_kg" aria-live="polite"></p>
+          <p class="field-msg" id="bmi-readout" aria-live="polite" hidden></p>
+          <div class="half" data-field="bmi" id="direct-field" hidden>
+            <label class="label" for="f-bmi">BMI</label>
+            <div class="field"><input id="f-bmi" name="bmi" type="text" inputmode="decimal" autocomplete="off" aria-describedby="unit-bmi msg-bmi"><span class="unit" id="unit-bmi">kg/m²</span></div>
+            <p class="field-msg" id="msg-bmi" aria-live="polite"></p>
+          </div>
+          <button type="button" class="link small" id="bmi-direct" aria-pressed="false">Wpisz BMI ręcznie</button>
+        </section>
+
+        <section class="section" aria-labelledby="sec-3">
+          <h2 class="eyebrow" id="sec-3">Choroby i czynniki ryzyka</h2>
+          <div class="grid2 stack-narrow">
+            <fieldset data-field="hypertension">
+              <legend>Nadciśnienie tętnicze</legend>
+              <div class="seg">
+                <label><input type="radio" name="hypertension" value="false">Nie</label>
+                <label><input type="radio" name="hypertension" value="true">Tak</label>
+              </div>
+              <p class="field-msg" id="msg-hypertension" aria-live="polite"></p>
+            </fieldset>
+            <fieldset data-field="heart_disease">
+              <legend>Choroba serca</legend>
+              <div class="seg">
+                <label><input type="radio" name="heart_disease" value="false">Nie</label>
+                <label><input type="radio" name="heart_disease" value="true">Tak</label>
+              </div>
+              <p class="field-msg" id="msg-heart_disease" aria-live="polite"></p>
+            </fieldset>
+          </div>
+          <fieldset data-field="smoking_status">
+            <legend>Palenie tytoniu</legend>
+            <div class="seg">
+              <label><input type="radio" name="smoking_status" value="never smoked"><span data-smoking="never smoked">Nigdy nie palił(a)</span></label>
+              <label><input type="radio" name="smoking_status" value="formerly smoked"><span data-smoking="formerly smoked">Palił(a) w przeszłości</span></label>
+              <label><input type="radio" name="smoking_status" value="smokes">Pali obecnie</label>
+            </div>
+            <p class="field-msg" id="msg-smoking_status" aria-live="polite"></p>
+          </fieldset>
+        </section>
+
+        <section class="section" aria-labelledby="sec-4">
+          <h2 class="eyebrow" id="sec-4">Badania</h2>
+          <div data-field="glucose">
+            <label class="label" for="f-glucose">Glukoza na czczo</label>
+            <!-- Kaggle (fedesoriano): "avg_glucose_level: average glucose level in blood" - bez jednostki i rodzaju pomiaru.
+                 Zakres (55-272) odpowiada mg/dl; rozkład (mediana 92, 61% < 100) najbardziej pasuje do glukozy na czczo. -->
+            <div class="grid2 center">
+              <div class="field"><input id="f-glucose" name="glucose" type="text" inputmode="decimal" autocomplete="off" aria-describedby="unit-glucose msg-glucose"></div>
+              <fieldset>
+                <legend class="sr-only" id="unit-glucose">Jednostka glukozy: mg/dl lub mmol/l</legend>
+                <div class="seg">
+                  <label><input type="radio" name="glucose_unit" value="mg/dL" checked>mg/dl</label>
+                  <label><input type="radio" name="glucose_unit" value="mmol/L">mmol/l</label>
+                </div>
+              </fieldset>
+            </div>
+            <p class="field-msg" id="msg-glucose" aria-live="polite"></p>
+          </div>
+        </section>
+      </div>
+    </form>
+
+    <!-- zapis dotyczy wyniku, dlatego jest w karcie wyniku; pola należą do formularza przez atrybut form -->
+    <aside class="card result-card" aria-label="Wynik">
+      <div id="result"></div>
+      <!-- Niewidoczny akapit, którego zmianę czytnik ekranu ogłasza (aria-live). Zawiera krótki komunikat o wyniku. -->
+      <p class="sr-only" id="result-announce" aria-live="polite" aria-atomic="true"></p>
+      <div class="save-block">
+        <div>
+          <label class="label" for="f-label">Identyfikator <span class="opt-note">(opcjonalnie)</span></label>
+          <div class="field"><input id="f-label" type="text" name="patient_ref" form="patient-form" maxlength="100" autocomplete="off" aria-describedby="help-label"></div>
+          <p class="hint" id="help-label">Własny kod, np. P-0423. Nie wpisuj imienia, nazwiska ani PESEL.</p>
+        </div>
+        <button type="submit" form="patient-form" class="btn" id="submit-btn">Zapisz ocenę w historii</button>
+        <p id="form-error" class="form-error" role="alert" hidden></p>
+      </div>
+    </aside>
+    </div>
+
+    <!-- Szczegóły modelu (wykres kaskadowy, tabela, interpretacja) wstawiane przez app.js po pierwszym wyniku. -->
+    <section class="card details-card" id="szczegoly" aria-label="Szczegóły modelu" hidden></section>
+  </main>
+
+  <!-- ============ HISTORIA ============ -->
+  <main class="wrap view" id="view-historia" hidden>
+    <section class="card history-card">
+      <h1 id="history-title">Historia ocen</h1>
+      <!-- na wąskim ekranie tabela przewija się w bok; tabindex pozwala przewinąć ją klawiaturą także w Safari (WCAG 2.1.1) -->
+      <div class="table-scroll" tabindex="0" role="region" aria-labelledby="history-title">
+      <table class="history" id="history-table">
+        <thead>
+          <tr><th>Data</th><th>Identyfikator</th><th>Płeć</th><th class="r">Wiek</th><th class="r">Ryzyko</th><th>Próg</th><th>Główny czynnik</th><th>Status</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      </div>
+      <p id="history-empty" class="note" hidden>Brak zapisanych ocen.</p>
+    </section>
+  </main>
+
+  <button type="button" class="to-top" id="to-top" hidden>
+    <svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 14 14"><path d="M3 9 L7 5 L11 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Do góry</button>
+
+  <!-- Skrypty na końcu strony: elementy, z których korzystają, są już wtedy wczytane.
+       interpret.js musi być pierwszy, ponieważ app.js używa jego funkcji. -->
+  <script src="interpret.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
