@@ -1,0 +1,2 @@
+# Kopie bazy zawierają dane ocen, dlatego nie trafiają do repozytorium. Plik zachowuje sam folder.
+*.dump
