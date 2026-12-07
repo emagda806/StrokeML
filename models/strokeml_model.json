@@ -1,0 +1,170 @@
+{
+  "threshold": 0.0698777511715889,
+  "calibration": {
+    "a": 1.0085360944508077,
+    "b": -2.8794647324882
+  },
+  "prevalence_train": 0.04869097137264497,
+  "name": "XGBoost (wagi)",
+  "base_value": -2.8585657236272857,
+  "metrics_test": {
+    "roc_auc": 0.8443827160493828,
+    "pr_auc": 0.2090131242187288,
+    "recall": 0.84,
+    "specificity": 0.7242798353909465,
+    "precision": 0.13548387096774195,
+    "f1": 0.23333333333333334,
+    "brier": 0.04199563405283764,
+    "confusion_matrix": {
+      "tn": 704,
+      "fp": 268,
+      "fn": 8,
+      "tp": 42
+    },
+    "prevalence": 0.04892367906066536,
+    "n": 1022,
+    "brier_uncalibrated": 0.17680343438523374
+  },
+  "cv_results": [
+    {
+      "model": "LogReg",
+      "balancing": "SMOTE",
+      "cv_pr_auc": 0.18143689778862293,
+      "cv_roc_auc": 0.8369877438386435,
+      "best_params": {
+        "C": 0.0019517224641449498
+      }
+    },
+    {
+      "model": "LogReg",
+      "balancing": "wagi",
+      "cv_pr_auc": 0.1935974897482158,
+      "cv_roc_auc": 0.8404154422085013,
+      "best_params": {
+        "C": 0.028888383623653185
+      }
+    },
+    {
+      "model": "RandomForest",
+      "balancing": "SMOTE",
+      "cv_pr_auc": 0.16877125452622715,
+      "cv_roc_auc": 0.8196347007690197,
+      "best_params": {
+        "n_estimators": 500,
+        "min_samples_leaf": 50,
+        "max_features": 0.5,
+        "max_depth": 3
+      }
+    },
+    {
+      "model": "RandomForest",
+      "balancing": "wagi",
+      "cv_pr_auc": 0.18783732628543723,
+      "cv_roc_auc": 0.8330579228201336,
+      "best_params": {
+        "n_estimators": 500,
+        "min_samples_leaf": 20,
+        "max_features": 0.5,
+        "max_depth": 5
+      }
+    },
+    {
+      "model": "XGBoost",
+      "balancing": "SMOTE",
+      "cv_pr_auc": 0.1842311387155739,
+      "cv_roc_auc": 0.8305882005624937,
+      "best_params": {
+        "colsample_bytree": 0.8446612641953124,
+        "learning_rate": 0.010243250407033817,
+        "max_depth": 2,
+        "min_child_weight": 1,
+        "n_estimators": 400,
+        "subsample": 0.8447411578889518
+      }
+    },
+    {
+      "model": "XGBoost",
+      "balancing": "wagi",
+      "cv_pr_auc": 0.18829218917973145,
+      "cv_roc_auc": 0.8362380830857694,
+      "best_params": {
+        "colsample_bytree": 0.9332779646944658,
+        "learning_rate": 0.018033524512802664,
+        "max_depth": 2,
+        "min_child_weight": 5,
+        "n_estimators": 200,
+        "subsample": 0.7700623497964979
+      }
+    }
+  ],
+  "global_importance": [
+    {
+      "feature": "age",
+      "label": "Wiek",
+      "mean_abs_shap": 1.7485597133636475,
+      "share": 0.8040110468864441
+    },
+    {
+      "feature": "bmi",
+      "label": "BMI",
+      "mean_abs_shap": 0.14362524449825287,
+      "share": 0.06604079902172089
+    },
+    {
+      "feature": "avg_glucose_level",
+      "label": "Glukoza na czczo",
+      "mean_abs_shap": 0.13282440602779388,
+      "share": 0.061074431985616684
+    },
+    {
+      "feature": "hypertension",
+      "label": "Nadciśnienie tętnicze",
+      "mean_abs_shap": 0.062118709087371826,
+      "share": 0.028563009575009346
+    },
+    {
+      "feature": "smoking_status",
+      "label": "Palenie",
+      "mean_abs_shap": 0.044204238802194595,
+      "share": 0.02032569795846939
+    },
+    {
+      "feature": "gender",
+      "label": "Płeć",
+      "mean_abs_shap": 0.042554985731840134,
+      "share": 0.019567349925637245
+    },
+    {
+      "feature": "heart_disease",
+      "label": "Choroba serca",
+      "mean_abs_shap": 0.0009081111056730151,
+      "share": 0.00041756159043870866
+    }
+  ],
+  "feature_ranges": {
+    "age": {
+      "min": 0.08,
+      "max": 82.0,
+      "p01": 1.08,
+      "p99": 82.0
+    },
+    "avg_glucose_level": {
+      "min": 55.22,
+      "max": 271.74,
+      "p01": 56.3386,
+      "p99": 240.60399999999998
+    },
+    "bmi": {
+      "min": 12.0,
+      "max": 66.8,
+      "p01": 15.2,
+      "p99": 52.72000000000007
+    }
+  },
+  "min_recall": 0.8,
+  "trained_at": "2026-12-04T20:18:42+00:00",
+  "versions": {
+    "scikit-learn": "1.4.2",
+    "xgboost": "3.2.0"
+  }
+}
