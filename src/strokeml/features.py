@@ -55,7 +55,7 @@ class MissingDataImputer(BaseEstimator, TransformerMixin):
     def _band(self, X: pd.DataFrame) -> pd.Series:
         # Oznaczenie grupy wieku i płci, np. "(60.0, 70.0]|1". Grupy wieku są takie same jak w analizie eksploracyjnej.
         band = pd.cut(X.age, config.AGE_BANDS, include_lowest=True).astype(str)
-        return band + "|" + X.gender.astype(str) if "gender" in X else band   # bez płci: wariant kontrolny ablacji
+        return band + "|" + X.gender.astype(str) if "gender" in X else band   # bez płci: wariant kontrolny eliminacji cech
 
     def _bmi_cols(self, X: pd.DataFrame) -> list[str]:
         return [c for c in self.BMI_PREDICTORS if c in X] + ["bmi"]
