@@ -1,0 +1,50 @@
+# Docker Compose uruchamia razem dwa kontenery: bazę danych (db) i aplikację (web).
+# Uruchomienie z katalogu app/:  docker compose up --build
+# Aplikacja: http://localhost:8000
+# Baza, np. w programie DBeaver: localhost:5433, użytkownik, hasło i nazwa bazy: strokeml.
+name: strokeml
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: strokeml
+      POSTGRES_USER: strokeml
+      # Hasło można ustawić zmienną DB_PASSWORD. Bez niej przyjmowana jest wartość strokeml.
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-strokeml}
+    volumes:
+      # Wolumen przechowuje dane bazy poza kontenerem, dlatego nie znikają po jego zatrzymaniu.
+      - db-data:/var/lib/postgresql/data
+      # Schemat bazy wykonywany automatycznie przy pierwszym uruchomieniu, gdy wolumen jest pusty.
+      # :ro oznacza dostęp tylko do odczytu.
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    # Port 5433 na komputerze odpowiada portowi 5432 w kontenerze. Inny numer niż domyślny
+    # nie koliduje z PostgreSQL zainstalowanym lokalnie.
+    ports:
+      - "5433:5432"
+    # Sprawdzanie co 3 sekundy, czy baza przyjmuje połączenia.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U strokeml -d strokeml"]
+      interval: 3s
+      retries: 20
+
+  web:
+    # Obraz budowany z pliku app/Dockerfile. Kontekstem jest katalog główny repozytorium.
+    build:
+      context: ..
+      dockerfile: app/Dockerfile
+    # Dane połączenia z bazą. Nazwa hosta db to nazwa usługi bazy w tej sieci kontenerów.
+    environment:
+      DB_HOST: db
+      DB_NAME: strokeml
+      DB_USER: strokeml
+      DB_PASSWORD: ${DB_PASSWORD:-strokeml}
+    ports:
+      - "8000:8000"
+    # Aplikacja startuje dopiero wtedy, gdy baza jest gotowa.
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db-data:
