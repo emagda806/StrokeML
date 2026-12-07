@@ -3,8 +3,9 @@
 // Każda osoba dostaje własną kopię aplikacji i własną bazę, dlatego nie widzi ocen zapisanych przez innych.
 {
   "name": "Kalkulator ryzyka udaru mózgu",
-  // Obraz bazowy z podstawowymi narzędziami (Ubuntu, git).
-  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  // Obraz bazowy z podstawowymi narzędziami (Ubuntu, git). Wersja Ubuntu jest ustalona. Sam zapis „ubuntu”
+  // oznacza najnowszą wersję, a dodatek docker-in-docker nie obsługuje Ubuntu 26.04 i Codespace się nie uruchamiał.
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
   // Docker wewnątrz środowiska. Aplikacja działa tu tak samo jak lokalnie: dwa kontenery z docker-compose.yml.
   "features": {
     "ghcr.io/devcontainers/features/docker-in-docker:2": {}
