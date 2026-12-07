@@ -1,0 +1,11 @@
+# Biblioteki aplikacji webowej. Biblioteki pakietu strokeml instalowane są z pliku pyproject.toml.
+# Wersje są ustalone, dzięki czemu obraz zawsze buduje się z tymi samymi bibliotekami.
+fastapi==0.165.0
+# Biblioteka wymagana przez fastapi. Wersja 1.46.0 zmieniła funkcję get_logger, co w fastapi 0.165
+# powoduje błąd 500, dlatego ustalono wcześniejszą wersję.
+opentelemetry-api==1.45.3
+pydantic==2.12.5
+# Serwer, który uruchamia aplikację FastAPI.
+uvicorn==0.54.0
+# Połączenie z PostgreSQL. Wariant binary zawiera skompilowane biblioteki, więc nie wymaga dodatkowych pakietów systemowych.
+psycopg[binary]==3.3.9

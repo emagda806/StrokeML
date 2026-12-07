@@ -1,0 +1,17 @@
+# Pliki pomijane przy budowaniu obrazu Dockera. Obraz jest mniejszy i nie zawiera danych,
+# które nie są potrzebne do działania aplikacji.
+.git
+.claude
+.cursor
+**/__pycache__
+**/.ipynb_checkpoints
+notebooks
+data/processed
+# Z folderu models do obrazu trafia tylko model końcowy i jego opis.
+models/*
+!models/strokeml_model.joblib
+!models/strokeml_model.json
+tests
+# Kopie bazy zawierają dane ocen.
+app/db/backup
+.venv

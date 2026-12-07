@@ -1,0 +1,23 @@
+// Konfiguracja GitHub Codespaces: środowisko w chmurze GitHuba, które uruchamia aplikację bez instalowania
+// czegokolwiek na własnym komputerze. W repozytorium: Code -> Codespaces -> Create codespace.
+// Każda osoba dostaje własną kopię aplikacji i własną bazę, dlatego nie widzi ocen zapisanych przez innych.
+{
+  "name": "Kalkulator ryzyka udaru mózgu",
+  // Obraz bazowy z podstawowymi narzędziami (Ubuntu, git).
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  // Docker wewnątrz środowiska. Aplikacja działa tu tak samo jak lokalnie: dwa kontenery z docker-compose.yml.
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  // Przy każdym starcie środowiska budowane i uruchamiane są oba kontenery (aplikacja i PostgreSQL).
+  // Model jest w repozytorium (models/strokeml_model.joblib), więc nie trzeba go trenować ani pobierać danych.
+  "postStartCommand": "docker compose -f app/docker-compose.yml up -d --build",
+  // Port aplikacji. Codespaces udostępnia go jako link https i otwiera stronę w przeglądarce.
+  "forwardPorts": [8000],
+  "portsAttributes": {
+    "8000": {
+      "label": "Kalkulator ryzyka udaru mózgu",
+      "onAutoForward": "openBrowser"
+    }
+  }
+}

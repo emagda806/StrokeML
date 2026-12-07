@@ -46,13 +46,19 @@ data/interim/
 *.pem
 
 # Model artifacts
-models/
+# Pliki robocze modeli są pomijane. Do repozytorium trafia tylko model końcowy i jego opis (metryki, próg,
+# kalibracja). Aplikacja uruchomiona z repozytorium, np. w GitHub Codespaces, korzysta wtedy z tego samego
+# modelu co praca. Wyjątki (!) są na końcu, ponieważ późniejsza reguła ma pierwszeństwo przed wcześniejszą.
+# models/* zamiast models/ - git nie zagląda do pominiętego folderu, więc wyjątek dla pliku w nim by nie działał.
+models/*
 *.pkl
 *.joblib
 *.h5
 *.pt
 *.pth
 *.onnx
+!models/strokeml_model.joblib
+!models/strokeml_model.json
 
 # Logs & coverage
 logs/
@@ -63,3 +69,4 @@ htmlcov/
 .mypy_cache/
 .ruff_cache/
 .cursor/mcp.json
+.claude/
