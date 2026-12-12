@@ -117,17 +117,4 @@ docker compose down                     # zatrzymanie (dane zostają w wolumenie
 docker compose down -v                  # zatrzymanie i usunięcie bazy
 ```
 
-### 3. Rysunki do pracy
 
-Wymaga danych z Kaggle w `data/raw/` (jak w kroku 1). Korzysta z modelu końcowego z repozytorium.
-
-```bash
-python -m strokeml.figures        # zapisuje 11 rysunków do reports/figures/
-```
-
-Rysunek architektury (`rys_architektura.png`, rozdział 6) to diagram wdrożenia UML z pracy.
-Skrypt go nie tworzy i nie nadpisuje.
-
-Na końcu skrypt wypisuje liczby używane w tekście pracy (liczność zbioru, metryki, udziały SHAP,
-przykładowi pacjenci). Po podmianie zbioru danych: przetrenować model, uruchomić skrypt ponownie,
-podmienić rysunki w pracy i zaktualizować fragmenty zaznaczone na żółto.
