@@ -2,6 +2,33 @@
 
 Repozytorium do pracy "Zastosowanie metody SHAP do interpretacji wyników modelu przewidującego ryzyko udaru mózgu – budowa interfejsu dla lekarza".
 
+## O projekcie
+
+**Problem.** Model, który podaje tylko ryzyko udaru, jest dla lekarza trudny do oceny. Nie wiadomo, skąd wziął się wynik.
+Projekt łączy model ryzyka udaru z metodą SHAP. Każda ocena pokazuje, które cechy pacjenta podniosły ryzyko, a które je obniżyły.
+
+**Dane.** Publiczny zbiór z Kaggle ([fedesoriano/stroke-prediction-dataset](https://www.kaggle.com/datasets/fedesoriano/stroke-prediction-dataset)):
+5110 pacjentów, w tym 249 z udarem (4,9%). Silna nierównowaga klas wpływa na wybór metryk i progu decyzyjnego.
+
+**Model.** Porównano regresję logistyczną, las losowy i XGBoost. Każdy model sprawdzono w dwóch wariantach: z wagami klas i ze SMOTE.
+Wybrany model to XGBoost z wagami klas i kalibracją Platta, dzięki której wynik można podać jako ryzyko w procentach.
+
+**Wyniki na zbiorze testowym** (1022 pacjentów, 50 z udarem):
+
+| ROC AUC | PR AUC | Czułość | Swoistość |
+|:---:|:---:|:---:|:---:|
+| 0,844 | 0,209 | 0,84 | 0,72 |
+
+Przy częstości udaru 4,9% losowy model ma PR AUC około 0,05.
+Według SHAP najważniejszą cechą jest wiek (80% średniego wpływu), a po nim BMI i poziom glukozy.
+
+![Wartości SHAP dla zbioru testowego](reports/figures/rys_shap_beeswarm.png)
+
+**Aplikacja.** Lekarz wpisuje dane z wywiadu i badań. Aplikacja pokazuje ryzyko, porównuje je z populacją referencyjną i wyjaśnia wynik wykresem kaskadowym SHAP.
+Oceny zapisują się w bazie PostgreSQL. Można je wyeksportować w formacie FHIR.
+
+![Karta wyniku w aplikacji](reports/figures/zrzut_aplikacji.png)
+
 ## Struktura projektu
 
 ```
